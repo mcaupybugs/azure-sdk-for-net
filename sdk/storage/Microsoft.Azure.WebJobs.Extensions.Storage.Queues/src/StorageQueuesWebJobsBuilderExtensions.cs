@@ -17,6 +17,7 @@ using Microsoft.Azure.WebJobs.Host.Scale;
 using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Microsoft.Extensions.Hosting
 {
@@ -64,6 +65,13 @@ namespace Microsoft.Extensions.Hosting
                         options.MaxPollingInterval = TimeSpan.FromSeconds(2);
                     }
                 });
+
+            // Register health check
+            builder.Services.AddHealthChecks()
+                .AddCheck<QueueStorageHealthCheck>(
+                    "AzureQueueStorage",
+                    failureStatus: HealthStatus.Unhealthy,
+                    tags: new[] { "ready", "storage", "queue" });
 
             return builder;
         }
